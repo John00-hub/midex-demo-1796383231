@@ -267,6 +267,28 @@ footer{background:var(--ink);color:#A8A69D;padding:40px 0 30px;border-top:3px so
     return;
   }
 
+  // Short links: /firm/name/ serves this file; the folder gives the firm name.
+  if (!location.search) {
+    var _p = location.pathname.split('/').filter(function(x){return x && x!=='index.html';});
+    if (_p.length) {
+      var _slug = decodeURIComponent(_p[_p.length-1]).replace(/-/g,' ');
+      if (_slug && _slug !== 'midex-demo-1796383231' && !/^[0-9a-f]{7}$/.test(_slug)) {
+        location.replace(location.pathname + '?f=' + encodeURIComponent(_slug) + location.hash);
+        return;
+      }
+    }
+  }
+  // Short links: /firm/name/ serves this file; the folder gives the firm name.
+  if (!location.search) {
+    var _p = location.pathname.split('/').filter(function(x){return x && x!=='index.html';});
+    if (_p.length) {
+      var _slug = decodeURIComponent(_p[_p.length-1]).replace(/-/g,' ');
+      if (_slug && _slug !== 'midex-demo-1796383231' && !/^[0-9a-f]{7}$/.test(_slug)) {
+        location.replace(location.pathname + '?f=' + encodeURIComponent(_slug) + location.hash);
+        return;
+      }
+    }
+  }
   var q = new URLSearchParams(location.search);
   function g(k, d){ var v = q.get(k); return (v && v.trim()) ? v.trim() : d; }
 
