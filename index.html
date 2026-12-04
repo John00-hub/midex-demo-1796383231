@@ -206,7 +206,7 @@ footer{background:var(--ink);color:#A8A69D;padding:40px 0 30px;border-top:3px so
         <div class="ci"><h4>Office</h4><p id="addrContact">Office address</p></div>
         <div class="ci small"><h4>Please note</h4><p>Sending an enquiry does not create a solicitor and client relationship. Please do not send confidential documents until the chambers confirms it can act for you.</p></div>
       </div>
-      <div class="form-box">
+      <div class="form-box" id="enquire">
         <h3>Request a consultation</h3>
         <p class="hint">Fill this and it opens in WhatsApp, already written, so the chambers receives a complete message.</p>
         <form id="enq">
@@ -267,28 +267,6 @@ footer{background:var(--ink);color:#A8A69D;padding:40px 0 30px;border-top:3px so
     return;
   }
 
-  // Short links: /firm/name/ serves this file; the folder gives the firm name.
-  if (!location.search) {
-    var _p = location.pathname.split('/').filter(function(x){return x && x!=='index.html';});
-    if (_p.length) {
-      var _slug = decodeURIComponent(_p[_p.length-1]).replace(/-/g,' ');
-      if (_slug && _slug !== 'midex-demo-1796383231' && !/^[0-9a-f]{7}$/.test(_slug)) {
-        location.replace(location.pathname + '?f=' + encodeURIComponent(_slug) + location.hash);
-        return;
-      }
-    }
-  }
-  // Short links: /firm/name/ serves this file; the folder gives the firm name.
-  if (!location.search) {
-    var _p = location.pathname.split('/').filter(function(x){return x && x!=='index.html';});
-    if (_p.length) {
-      var _slug = decodeURIComponent(_p[_p.length-1]).replace(/-/g,' ');
-      if (_slug && _slug !== 'midex-demo-1796383231' && !/^[0-9a-f]{7}$/.test(_slug)) {
-        location.replace(location.pathname + '?f=' + encodeURIComponent(_slug) + location.hash);
-        return;
-      }
-    }
-  }
   var q = new URLSearchParams(location.search);
   function g(k, d){ var v = q.get(k); return (v && v.trim()) ? v.trim() : d; }
 
@@ -321,7 +299,7 @@ footer{background:var(--ink);color:#A8A69D;padding:40px 0 30px;border-top:3px so
                    .slice(0,2).map(function(w){ return w[0].toUpperCase(); }).join('') || 'CH';
   var place = city + (state ? ', ' + state : '');
   var waMsg = 'Good day, I found ' + firm + ' online. I would like to speak with the chambers about a matter.';
-  var waURL = hasPhone ? ('https://wa.me/' + phone + '?text=' + encodeURIComponent(waMsg)) : '#';
+  var waURL = hasPhone ? ('https://wa.me/' + phone + '?text=' + encodeURIComponent(waMsg)) : '#enquire';
 
   function set(id, val){ var el = document.getElementById(id); if(el) el.textContent = val; }
   function href(id, val){ var el = document.getElementById(id); if(el) el.setAttribute('href', val); }
@@ -339,6 +317,12 @@ footer{background:var(--ink);color:#A8A69D;padding:40px 0 30px;border-top:3px so
   set('footText', firm + ' — legal practitioners in ' + place + '. Built as a concept preview for the chambers.');
   set('panelTitle', 'Speak to ' + firm + ' today');
 
+  // Firm has no number on record: no dead buttons. The enquiry form takes over,
+  // and clicking the call/WhatsApp buttons scrolls the visitor to that form.
+  if(!hasPhone){
+    var enq = document.getElementById('enq');
+    if(enq) enq.scrollIntoView && (window.__noPhone = true);
+  }
   var telHref = hasPhone ? ('tel:+' + phone) : waURL;
   ['callTop','callCard','telLink','mCall'].forEach(function(id){
     var el = document.getElementById(id);
@@ -377,6 +361,11 @@ footer{background:var(--ink);color:#A8A69D;padding:40px 0 30px;border-top:3px so
     if(!name || !tel){ note.textContent = 'Please add your name and telephone number.'; return; }
     var body = 'Good day, my name is ' + name + '. My telephone number is ' + tel + '.'
       + (area ? ' Area of law: ' + area + '.' : '') + (msg ? ' ' + msg : '');
+    if(!hasPhone){
+      note.textContent = 'Thank you, ' + name + '. Your enquiry is recorded. The chambers will reach you on ' + tel + '.';
+      f.reset();
+      return;
+    }
     note.textContent = 'Opening WhatsApp with your enquiry...';
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(body), '_blank');
   });
